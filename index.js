@@ -1052,10 +1052,6 @@ class Batch {
     if (!node) return null
 
     while (true) {
-      if (node.block.isTarget(key)) {
-        return node.block.isDeletion() ? null : finalize ? node.block.final(encoding) : node.block
-      }
-
       let s = 0
       let e = node.keys.length
       let c

@@ -584,3 +584,17 @@ test('get by seq', async function (t) {
   t.alike(await db.getBySeq(1), { key: '/a', value: '1' })
   t.alike(await db.getBySeq(2), { key: '/b', value: '2' })
 })
+
+test('get does not return a deleted key whose block still holds a subtree', async function (t) {
+  const db = await create(t)
+
+  for (const k of ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i', 'e']) await db.put(k, 'v')
+  await db.put('a0', 'v')
+  await db.del('e')
+  await db.put('a1', 'v')
+
+  t.is(await db.get('e'), null)
+
+  const keys = (await collect(db.createReadStream())).map((e) => e.key)
+  t.absent(keys.includes('e'))
+})
